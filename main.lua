@@ -1,14 +1,33 @@
-player = {x = 30, y = 120,w = 32, h = 32, sx = 1, offset = 0, walking = false, left = false, right = false}
+--player variables
+player = {x = 200, y = 120,w = 32, h = 32, sx = 1, offset = 0, walking = false, left = false, right = false}
 player_animation = {}
 player_animation_variables = {timer = 0, frame = 1}
 
 
-game = require('game')
-menu = require('menu')
+--mouse variables
+mouse = {x = 0, y = 0, w = 20, h = 20}
+mouse_pressed = false
 
-screen_manager = 'room_one'
-app_manager = 'game'
+--text variables
+msg1 = ''
+msg2 = ''
+msg3 = ''
+conversation_no = 0
+talking = false
+narrator = ""
 
+--connecting all the code and stuff
+game = require("game")
+menu = require("menu")
+
+screen_manager = "room_one"
+app_manager = "game"
+
+--function that handles collision
+function colliderect(obj1, obj2)
+    return obj1.x < obj2.x + obj2.w and obj2.x < obj1.x + obj1.w
+        and obj1.y < obj2.y + obj2.h and obj2.y < obj1.y + obj1.h
+end
 
 
 function love.load()
@@ -23,7 +42,8 @@ function love.load()
     table.insert(player_animation, player_img1)
     table.insert(player_animation, player_img3)
     
-    
+    --LOADING OTHER CHARACTERS
+    woman = love.graphics.newImage("woman.png")
 end
 
 function love.update()
@@ -34,6 +54,11 @@ function love.update()
         menu.menu_update()
     end
     
+    if mouse_pressed == true then
+    mouse.x, mouse.y = love.mouse.getPosition()
+    
+    else mouse.x, mouse.y = 0, 0
+    end
 end
 
 function love.draw()
@@ -50,4 +75,16 @@ function love.keypressed(key)
     if key == "escape" then
         love.event.quit()
     end
+end
+
+function love.mousepressed(x, y, button)
+   
+   if button == 1 then
+   	mouse_pressed = true
+   end 
+end
+
+function love.mousereleased()
+    
+    mouse_pressed = false
 end
