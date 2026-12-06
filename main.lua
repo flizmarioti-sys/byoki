@@ -1,3 +1,7 @@
+player = {x = 30, y = 120,w = 32, h = 32, sx = 1, offset = 0, walking = false, left = false, right = false}
+player_animation = {}
+player_animation_variables = {timer = 0, frame = 1}
+
 
 game = require('game')
 menu = require('menu')
@@ -8,6 +12,17 @@ app_manager = 'game'
 
 
 function love.load()
+    --PLAYER ANIMATION IMAGES
+    player_img1 = love.graphics.newImage("player_img1.png")
+    player_img2 = love.graphics.newImage("player_img2.png")
+    player_img3 = love.graphics.newImage("player_img3.png")
+    
+    --ADDING THE IMAGES TO A TABLE
+    table.insert(player_animation, player_img1)
+    table.insert(player_animation, player_img2)
+    table.insert(player_animation, player_img1)
+    table.insert(player_animation, player_img3)
+    
     
 end
 
