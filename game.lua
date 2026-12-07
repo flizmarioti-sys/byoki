@@ -61,6 +61,18 @@ function Game.game_update()
         player_animation_variables.timer = 0
         
     end
+    
+    --TEXT TRANSITION LOGIC
+    if text_transition_inProgress == true then
+    	text_transition = text_transition - 0.1
+        
+    end
+    if text_transition <= 0.1 and text_transition_inProgress == true then
+    	text_transition_inProgress = false
+    end
+    if text_transition_inProgress == false and text_transition <= 0.9 then
+    	text_transition = text_transition + 0.1
+    end
 end
 
 function Game.game_draw()
@@ -83,7 +95,7 @@ function Game.game_draw()
     
     
     --TEXT BOX GRAPHICS
-    if talking == true and conversation_no == 0 then
+    if talking == true then
     --black_bg
     love.graphics.setColor(0,0,0)
     love.graphics.rectangle('fill', 0, 185, 400, 100)
@@ -91,9 +103,14 @@ function Game.game_draw()
     love.graphics.setColor(1,1,1)
     love.graphics.rectangle('line', 0, 185, 400, 100)
     
+    
+    love.graphics.setColor(1,1,1, text_transition)
     --options
     love.graphics.rectangle('line', 400, 200, 100, 40)
+    love.graphics.print(option_one, 405, 205)
+    
     love.graphics.rectangle('line', 400, 240, 100, 40)
+    love.graphics.print(option_two, 405, 245)
     --text
     love.graphics.print(msg1, 5, 210)
     love.graphics.print(msg2, 5, 230)
@@ -116,26 +133,52 @@ function room_one_update()
         
         player.x = 0
         screen_manager = "room_two"    
+        conversation_no = 0
     end
     
     
     local mother_rect = {x = 110,y = 118, w = 32, h = 32}
     
     if colliderect(mouse, conversation_option_buttons.one) then
-    	coversation_no = 1
+    	text_transition_inProgress = true
         
     end
-    if colliderect(player, mother_rect) then
+    if text_transition <= 0.2 and text_transition_inProgress == true then
+    	conversation_no = conversation_no +  1
+    end
+    
+    if colliderect(player, mother_rect) and conversation_no <= 1 then
     	talking = true
         
     else talking = false
-        conversation_no = 0
+        
     end
     
+    if colliderect(mouse, conversation_option_buttons.two) and conversation_no == 0 then
+    	transition_inProgress = true
+    end
+    if transition_screen >= 0.8 then
+    	screen_manager = "game_over"
+        app_manager = "menu"
+    end
+    -- text info
     narrator = "byoki's mother"
-    msg1 = "your brother is sick. He needs the coff alexir. You are his last"
-    msg2 = "hope please come back home safely"
+    if conversation_no == 0 then
+    msg1 = "your brother byōki is sick. He needs the coff alexir. You are his"
+    msg2 = "last hope .will you go out and look for the materials to craft his"
+    msg3 = "cure"
+    
+    option_one = "yes"
+    option_two = "no"
+    
+    else
+    msg1 = "thankyou so much what could i do without you"
+    msg2 = "please come back home safely"
     msg3 = ""
+    
+    option_one = "exit"
+    option_two = ""    
+    end
 end
 
 function room_one_draw()
@@ -159,6 +202,20 @@ end
 
 
 function room_two_update()
+    
+    local  old_man_rect = {x = 368, y = 118, w = 32, h = 32}
+    
+    if colliderect(player, old_man_rect) then
+    	talking = true
+        
+    else talking = false
+    end
+    
+    narrator = "old man"
+    msg1 = "you look like a kind young lad could you help me sorting these"
+    msg2 = "boxes"
+    mgs3 = " "
+    
     if player.x <= 0 then
        player.x = 600
        screen_manager = "room_one" 
@@ -167,6 +224,10 @@ function room_two_update()
 end
     
 function room_two_draw()
+    
+    -- FIRST ENCOUNTER
+    love.graphics.setColor(1,1,1)
+    love.graphics.draw(old_man, 400, 118,0, -1, 1)
      --PLAYER GRAPHICS
      love.graphics.setColor(1,1,1)
     --love.graphics.rectangle("line", player.x, player.y, player.w ,player.h)
