@@ -158,8 +158,9 @@ function room_one_update()
     	transition_inProgress = true
     end
     if transition_screen >= 0.8 then
-    	screen_manager = "game_over"
+    	screen_manager = "bad_ending"
         app_manager = "menu"
+        scenario = 1
     end
     -- text info
     narrator = "byoki's mother"
@@ -211,16 +212,32 @@ function room_two_update()
     else talking = false
     end
     
+    --narration text
     narrator = "old man"
+    if conversation_no == 0 then
     msg1 = "you look like a kind young lad could you help me sorting these"
     msg2 = "boxes"
-    mgs3 = " "
+    msg3 = "..."
+    
+    end
     
     if player.x <= 0 then
        player.x = 600
        screen_manager = "room_one" 
     end
     
+    if colliderect(mouse, conversation_option_buttons.one) and conversation_no == 0 then
+    	text_transition_inProgress = true
+    end
+    if text_transition <= 0.2 then
+    	transition_inProgress = true
+    end
+    
+    if transition_screen >= 0.8 then
+    	app_manager = "mini_game"
+        screen_manager = "game_one"
+        conversation_no = 1
+    end
 end
     
 function room_two_draw()
@@ -228,6 +245,12 @@ function room_two_draw()
     -- FIRST ENCOUNTER
     love.graphics.setColor(1,1,1)
     love.graphics.draw(old_man, 400, 118,0, -1, 1)
+    
+    --RANDOM BOXES
+    love.graphics.rectangle("line", 430, 130, 20,20)
+    love.graphics.rectangle("line", 450, 130, 20,20)
+    love.graphics.rectangle("line", 440, 110, 20,20)
+    
      --PLAYER GRAPHICS
      love.graphics.setColor(1,1,1)
     --love.graphics.rectangle("line", player.x, player.y, player.w ,player.h)
