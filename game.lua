@@ -1,5 +1,13 @@
 Game = {}
 
+local materials = {
+    one = "",
+    two = "",
+    three = "",
+    four = "",
+    five = "",
+}
+
 player_control = {
     left = {x = 20, y = 200, w = 60, h = 40},
     right = {x = 120, y = 200, w = 60, h = 40}
@@ -73,10 +81,35 @@ function Game.game_update()
     if text_transition_inProgress == false and text_transition <= 0.9 then
     	text_transition = text_transition + 0.1
     end
+    
+    --MOON LOGIC
+    moon.x = moon.x - 0.2
+    if moon.x <= 0 then
+       moon.x = 800
+       moon.y = 200 
+       moon.down = false
+       moon.up = true
+    end
+    
+    if moon.up == true then
+        moon.y = moon.y - 0.2
+        
+    end
+    if moon.down == true then
+    	moon.y = moon.y + 0.2
+    end
+    if moon.y <= 0 then
+    	moon.up = false
+        moon.down = true
+        
+    end
 end
 
 function Game.game_draw()
     love.graphics.setColor(1,1,1)
+    
+    love.graphics.draw(moon_img, moon.x, moon.y, 0, 3,3)
+    
     love.graphics.rectangle("fill", 0, 150, 700, 20)
     
     if screen_manager == "room_one" then
@@ -93,6 +126,13 @@ function Game.game_draw()
     --RIGHT
     love.graphics.rectangle("line",player_control.right.x,player_control.right.y,player_control.right.w,player_control.right.h)
     
+    --task 
+    love.graphics.print("MATERIALS", 600, 0)
+    love.graphics.print(materials.one, 600, 20)
+    love.graphics.print(materials.two, 600, 40)
+    love.graphics.print(materials.three, 600, 60)
+    love.graphics.print(materials.four, 600, 80)
+    love.graphics.print(materials.five, 600, 100)
     
     --TEXT BOX GRAPHICS
     if talking == true then
@@ -139,12 +179,17 @@ function room_one_update()
     
     local mother_rect = {x = 110,y = 118, w = 32, h = 32}
     
-    if colliderect(mouse, conversation_option_buttons.one) then
-    	text_transition_inProgress = true
+    --if colliderect(mouse, conversation_option_buttons.one) then
+    	
         
-    end
+   -- end
     if text_transition <= 0.2 and text_transition_inProgress == true then
     	conversation_no = conversation_no +  1
+        materials.one = "red gem salt"
+        materials.two = "fire leak"
+        materials.three = "blueberries"
+        materials.four = "blue orchid"
+        materials.five = "apples"
     end
     
     if colliderect(player, mother_rect) and conversation_no <= 1 then
@@ -163,7 +208,7 @@ function room_one_update()
         scenario = 1
     end
     -- text info
-    narrator = "byoki's mother"
+    narrator = "byōki's mother"
     if conversation_no == 0 then
     msg1 = "your brother byōki is sick. He needs the coff alexir. You are his"
     msg2 = "last hope .will you go out and look for the materials to craft his"
@@ -173,8 +218,8 @@ function room_one_update()
     option_two = "no"
     
     else
-    msg1 = "thankyou so much what could i do without you"
-    msg2 = "please come back home safely"
+    msg1 = "thankyou so much. byōki only has eight days left"
+    msg2 = "please hurry come back home safely"
     msg3 = ""
     
     option_one = "exit"
@@ -204,9 +249,24 @@ end
 
 function room_two_update()
     
+    if player.x <= 0 then
+       player.x = 600
+       screen_manager = "room_one"
+       transition_two = 0
+        
+    end
+    if player.x >= 605 then
+    	screen_manager = "room_three"
+        transition_two = 0
+        conversation_no = 0
+        player.x = 0
+    end
+    
+    
+    
     local  old_man_rect = {x = 368, y = 118, w = 32, h = 32}
     
-    if colliderect(player, old_man_rect) then
+    if colliderect(player, old_man_rect) and conversation_no <= 3 then
     	talking = true
         
     else talking = false
@@ -219,24 +279,61 @@ function room_two_update()
     msg2 = "boxes"
     msg3 = "..."
     
+    elseif conversation_no == 1 and game_one.win == true then
+        msg1 = "how great an old man like me could never imagine finishing"
+        msg2 = "sorting all these boxes at that speed. hard workers like you"
+        msg3 = "deserve a reward. here are some blueberries from my garden"
+        materials.three = "blue orchid"
+        materials.four = "apples"
+        materials.five = " "
+        
+        option_two = " "
+        option_one = "next"
+        
+    elseif conversation_no == 1 and game_one.win == false then
+    	msg1 = "it seems the task was too hard for you too do. I wonder"
+        msg2 = "what this poor old man will do"
+        
+        option_one = "next"
+        option_two = "retry"
+    end    
+    
+    
+    if conversation_no == 2 and game_one.win == true then
+        msg1 = "just remember that not everyone has good intentions so be"
+        msg2 = "careful when you choose who to help. safe trip ! "
+        msg3 = ""
+        option_one = " "
+        option_two = "exit"
+        
+    elseif conversation_no == 2 and game_one.win == false then
+        msg1 = "you must always try you best to help old men like me"
+        msg2 = "kids these day"
+        
+        option_one = " "
+        option_two = "exit"
+        
     end
     
-    if player.x <= 0 then
-       player.x = 600
-       screen_manager = "room_one" 
-    end
     
-    if colliderect(mouse, conversation_option_buttons.one) and conversation_no == 0 then
-    	text_transition_inProgress = true
-    end
-    if text_transition <= 0.2 then
+
+    if text_transition <= 0.2 and conversation_no == 0 then
     	transition_inProgress = true
+        
+    end
+    if text_transition <= 0.3 and conversation_no == 1 then
+    	conversation_no = 2
+    end
+    
+    if transition_two > 1 then
+       conversation_no = 4
     end
     
     if transition_screen >= 0.8 then
     	app_manager = "mini_game"
         screen_manager = "game_one"
         conversation_no = 1
+        game_one.lives = 15
     end
 end
     
@@ -247,6 +344,13 @@ function room_two_draw()
     love.graphics.draw(old_man, 400, 118,0, -1, 1)
     
     --RANDOM BOXES
+    
+    love.graphics.setColor(0,0,0)
+    love.graphics.rectangle("fill", 430, 130, 20,20)
+    love.graphics.rectangle("fill", 450, 130, 20,20)
+    love.graphics.rectangle("fill", 440, 110, 20,20)
+    
+    love.graphics.setColor(1,1,1)
     love.graphics.rectangle("line", 430, 130, 20,20)
     love.graphics.rectangle("line", 450, 130, 20,20)
     love.graphics.rectangle("line", 440, 110, 20,20)
