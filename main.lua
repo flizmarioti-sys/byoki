@@ -15,6 +15,14 @@ msg3 = ''
 conversation_no = 0
 talking = false
 narrator = ""
+option_one = ""
+option_two = ""
+text_transition = 1
+text_transition_inProgress = false
+
+-- screen transition
+transition_screen = 0
+transition_inProgress = false
 
 --connecting all the code and stuff
 game = require("game")
@@ -44,6 +52,8 @@ function love.load()
     
     --LOADING OTHER CHARACTERS
     woman = love.graphics.newImage("woman.png")
+    
+    old_man = love.graphics.newImage("old_man.png")
 end
 
 function love.update()
@@ -59,6 +69,16 @@ function love.update()
     
     else mouse.x, mouse.y = 0, 0
     end
+    
+    if transition_inProgress == true then
+    	transition_screen = transition_screen + 0.05
+    end
+    if transition_screen >= 0.9 and transition_inProgress == true then
+        transition_inProgress = false
+    end
+    if transition_inProgress == false and transition_screen > 0.1 then
+       transition_screen = transition_screen - 0.05 
+    end
 end
 
 function love.draw()
@@ -69,6 +89,9 @@ function love.draw()
         menu.menu_draw()
     end
     
+    love.graphics.setColor(1,1,1,transition_screen)
+    love.graphics.rectangle("fill", 0, 0, 700, 400)
+    love.graphics.setColor(1,1,1)
 end
 
 function love.keypressed(key)
