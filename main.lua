@@ -24,9 +24,13 @@ text_transition_inProgress = false
 transition_screen = 0
 transition_inProgress = false
 
+--ending scenarios variables
+scenario = 0
+
 --connecting all the code and stuff
-game = require("game")
-menu = require("menu")
+local game = require("game")
+local menu = require("menu")
+local mini_game = require("mini_game")
 
 screen_manager = "room_one"
 app_manager = "game"
@@ -60,8 +64,12 @@ function love.update()
     if app_manager == "game" then
     	game.game_update()
         
-    else
+    elseif app_manager == "menu" then
         menu.menu_update()
+        
+    elseif app_manager == "mini_game" then
+        mini_game.mini_game_update()
+    	
     end
     
     if mouse_pressed == true then
@@ -85,8 +93,11 @@ function love.draw()
     if app_manager == "game" then
     	game.game_draw()
         
-    else
+    elseif app_manager == "menu" then
         menu.menu_draw()
+        
+    elseif app_manager == "mini_game" then
+    	mini_game.mini_game_draw()
     end
     
     love.graphics.setColor(1,1,1,transition_screen)
