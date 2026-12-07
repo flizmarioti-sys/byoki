@@ -3,6 +3,18 @@ player = {x = 200, y = 120,w = 32, h = 32, sx = 1, offset = 0, walking = false, 
 player_animation = {}
 player_animation_variables = {timer = 0, frame = 1}
 
+--moon variables
+moon = {x = 600, y = 200, up = true, down = false}
+
+
+--items that are suppossed to be collected throughout the game
+item_list = {
+    red_gem_salt = 0,
+    apples = 0,
+    blueberries = 0 ,
+    fire_leak = 0,
+    blue_orchid = 0
+}
 
 --mouse variables
 mouse = {x = 0, y = 0, w = 20, h = 20}
@@ -19,6 +31,7 @@ option_one = ""
 option_two = ""
 text_transition = 1
 text_transition_inProgress = false
+transition_two = 0
 
 -- screen transition
 transition_screen = 0
@@ -58,6 +71,9 @@ function love.load()
     woman = love.graphics.newImage("woman.png")
     
     old_man = love.graphics.newImage("old_man.png")
+    
+    moon_img = love.graphics.newImage("moon.png")
+
 end
 
 function love.update()
@@ -111,13 +127,40 @@ function love.keypressed(key)
     end
 end
 
-function love.mousepressed(x, y, button)
-   
-   if button == 1 then
-   	mouse_pressed = true
-   end 
+
+local function isHovered(px, py, btn)
+    return px >= btn.x and px <= btn.x + btn.w and
+           py >= btn.y and py <= btn.y + btn.h
 end
 
+function love.mousepressed(x, y, mousebutton, isTouch)
+   if mousebutton == 1 then
+   	mouse_pressed = true
+       
+       if isHovered(x, y , conversation_option_buttons.one) then
+          text_transition_inProgress = true 
+       end
+        
+       if isHovered(x, y , conversation_option_buttons.two) and screen_manager == "room_two" and conversation_no ~= 1 then
+          transition_two = 5
+       end
+       if isHovered(x, y , conversation_option_buttons.two) and screen_manager == "room_two" and game_one.win == false and conversation_no == 1 then
+          transition_inProgress = true
+       end
+       
+       
+       --FIRST MINI GAME BUTTONS
+       if  isHovered(x, y , game_one.box) and game_one.box_no == 1 then
+          game_one.box_no = 2
+          game_one.start = true
+          
+      elseif isHovered(x, y , game_one.box) and game_one.box_no == 2 then
+          game_one.box_no = 1 
+       end 
+   end
+    
+end
+    
 function love.mousereleased()
     
     mouse_pressed = false
