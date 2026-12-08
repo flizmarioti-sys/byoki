@@ -45,9 +45,11 @@ local game = require("game")
 local menu = require("menu")
 local mini_game = require("mini_game")
 
-screen_manager = "room_one"
-app_manager = "game"
+screen_manager = "main_menu"
+app_manager = "menu"
+changing_state = "menu"
 
+tutorial_msg = ""
 --function that handles collision
 function colliderect(obj1, obj2)
     return obj1.x < obj2.x + obj2.w and obj2.x < obj1.x + obj1.w
@@ -71,6 +73,10 @@ function love.load()
     woman = love.graphics.newImage("woman.png")
     
     old_man = love.graphics.newImage("old_man.png")
+    
+    strange_man = love.graphics.newImage("strange_man.png")
+    strange_man_fight = love.graphics.newImage("strange_man_fight.png")
+    
     
     moon_img = love.graphics.newImage("moon.png")
 
@@ -106,6 +112,9 @@ function love.update()
 end
 
 function love.draw()
+    
+    love.graphics.setBackgroundColor(0,0,0)
+    
     if app_manager == "game" then
     	game.game_draw()
         
@@ -137,10 +146,15 @@ function love.mousepressed(x, y, mousebutton, isTouch)
    if mousebutton == 1 then
    	mouse_pressed = true
        
+       if screen_manager == "room_two" or screen_manager == "room_one" then
        if isHovered(x, y , conversation_option_buttons.one) then
           text_transition_inProgress = true 
        end
         
+        end
+        
+       
+       --ROOM TWO BUTTONS
        if isHovered(x, y , conversation_option_buttons.two) and screen_manager == "room_two" and conversation_no ~= 1 then
           transition_two = 5
        end
@@ -159,6 +173,38 @@ function love.mousepressed(x, y, mousebutton, isTouch)
        end 
    end
     
+    --ROOM THREE
+   if screen_manager == "room_three" then
+      if isHovered(x, y, conversation_option_buttons.one) then
+          text_transition_inProgress = true
+          conversation_no = conversation_no + 1
+          
+      end 
+      
+      if isHovered(x, y, conversation_option_buttons.two) and conversation_no <= 1 then
+          conversation_no = 4
+          
+      end
+      
+      if isHovered(x, y, conversation_option_buttons.two) and conversation_no == 2 then
+          transition_inProgress = true
+          screen_manager = "game_two"
+          app_manager = "menu"
+          
+      end 
+   end
+   
+   --MINI GAME TWO 
+   if isHovered(x, y, game_two.attack_button) and colliderect(game_two.green_line, game_two.red_line) then
+       game_two.enemy_health = game_two.enemy_health - 1
+       
+   end
+   
+   if isHovered(x, y, game_two.attack_button) and not colliderect(game_two.green_line, game_two.red_line) then
+       game_two.player_health = game_two.player_health - 1
+       
+   end   
+       
 end
     
 function love.mousereleased()
