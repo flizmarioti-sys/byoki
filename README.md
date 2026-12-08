@@ -1,2 +1,3 @@
 # byoki
-the game is a kinda like a narrative or something like that. i got inspiration from undertale(though they don't look alike) anyways the game takes place in sickland and its about a boy going on a journey to find all the ingredients to make a cure for his/her brother's illness
+the game is a kinda like a narrative or something like that. i got inspiration from undertale(though they don't look alike) anyways the game takes place in sickland and its about a boy going on a journey to find all the ingredients to make a cure for his/her brother's illness.
+The game happens in stages and how you react in each stage determines whether you'll succeed or not. there is also one secrete ending. if you want to really enjoy the game please play it first then when you've exhausted all the ending then look at the code so that you don't have any spoilers
