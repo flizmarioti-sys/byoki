@@ -5,7 +5,7 @@ ending_msg2 = ""
 ending_msg3 = ""
 ending_msg4 = ""
 ending_msg5 = ""
-
+retry_button = {x = 250,y = 230, w = 200, h = 100}
 function Menu.menu_update()
     if screen_manager == "main_menu" then
     	main_menu_update()
@@ -74,6 +74,13 @@ function bad_ending_update()
     	ending_msg1 = "you were murdered by a serial killer. Byoki died of disease and when your mother finished grieving"
         ending_msg2 = "she went to search for you and was killed by the same serial killer."
     end
+    
+    if scenario == 3 then
+    	ending_msg1 = "You where given divine punishment for insulting the creation of a god/developer. god sent another person"
+        ending_msg2 = "to save Byoki .Word about you death spread countrywide and believers of God grew.Now you where"
+        ending_msg3 = "a bad example in the scripture and many despised you including Byoki."
+    end
+    
     
     
 end
