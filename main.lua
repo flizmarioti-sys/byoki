@@ -13,9 +13,10 @@ item_list = {
     apples = 0,
     blueberries = 0 ,
     fire_leak = 0,
-    blue_orchid = 0
+    apples_condition = " " 
 }
 
+days_left = 8
 --mouse variables
 mouse = {x = 0, y = 0, w = 20, h = 20}
 mouse_pressed = false
@@ -45,8 +46,8 @@ local game = require("game")
 local menu = require("menu")
 local mini_game = require("mini_game")
 
-screen_manager = "main_menu"
-app_manager = "menu"
+screen_manager = "room_five"
+app_manager = "game"
 changing_state = "menu"
 
 tutorial_msg = ""
@@ -173,6 +174,16 @@ function love.mousepressed(x, y, mousebutton, isTouch)
        end 
    end
     
+    --RETRY BUTTON
+    if isHovered(x,y, retry_button) and screen_manager == "bad_ending" then
+       transition_inProgress = true
+       screen_manager = "room_one"
+       app_manager = "game"
+       player.x = 200 
+       conversation_no = 0
+       scenario = 0
+       room_one.bad_ending = false
+    end
     --ROOM THREE
    if screen_manager == "room_three" then
       if isHovered(x, y, conversation_option_buttons.one) then
@@ -189,7 +200,7 @@ function love.mousepressed(x, y, mousebutton, isTouch)
       if isHovered(x, y, conversation_option_buttons.two) and conversation_no == 2 then
           transition_inProgress = true
           screen_manager = "game_two"
-          app_manager = "menu"
+          app_manager = "mini_game"
           
       end 
    end
@@ -204,7 +215,39 @@ function love.mousepressed(x, y, mousebutton, isTouch)
        game_two.player_health = game_two.player_health - 1
        
    end   
+   
+   
+   if screen_manager == "room_four" then
+       if isHovered(x, y, conversation_option_buttons.one) then
+          text_transition_inProgress = true
+          conversation_no = conversation_no + 1
+       end
+       if isHovered(x, y, conversation_option_buttons.two) and conversation_no == 6 then
+          transition_inProgress = true
+          screen_manager = "bad_ending"
+          app_manager = "menu"
+          scenario = 3
+       end
+   end
+   
+   if screen_manager == "room_five" then
+       if isHovered(x, y, conversation_option_buttons.one) then
+          text_transition_inProgress = true
+          conversation_no = conversation_no + 1
+       end
        
+       
+       if isHovered(x, y, conversation_option_buttons.two) and conversation_no == 0 then
+          text_transition_inProgress = true
+          conversation_no = 4
+       end
+       
+       if isHovered(x, y, conversation_option_buttons.two) and conversation_no == 2 then
+          text_transition_inProgress = true
+          conversation_no = 5
+       end
+       
+   end
 end
     
 function love.mousereleased()
