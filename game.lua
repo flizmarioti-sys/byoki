@@ -28,6 +28,12 @@ function Game.game_update()
         
     elseif screen_manager == "room_three" then
         room_three_update()
+        
+    elseif screen_manager == "room_four" then
+    	room_four_update()
+        
+    elseif screen_manager == "room_five" then
+    	room_five_update()
     end
     
     --PLAYER MOVEMENT LOGIC
@@ -104,6 +110,7 @@ function Game.game_update()
     if moon.y <= 0 then
     	moon.up = false
         moon.down = true
+        days_left = days_left - 1
         
     end
 end
@@ -124,6 +131,12 @@ function Game.game_draw()
         
     elseif screen_manager == "room_three" then
         room_three_draw()
+        
+    elseif screen_manager == "room_four" then
+        room_four_draw()
+    
+    elseif screen_manager == "room_five" then
+        room_five_draw()    
     end
     
     --BUTTON GRAPHICS
@@ -159,6 +172,13 @@ function Game.game_draw()
     love.graphics.rectangle('line', 400, 240, 100, 40)
     love.graphics.print(option_two, 405, 245)
     --text
+    if screen_manager == "room_four" then
+    	if conversation_no > 5 and conversation_no < 14 then
+    		love.graphics.setColor(1,1,0, text_transition)
+            
+        else love.graphics.setColor(1,1,1, text_transition)
+        end
+    end
     love.graphics.print(msg1, 5, 210)
     love.graphics.print(msg2, 5, 230)
     love.graphics.print(msg3, 5, 250)
@@ -167,14 +187,18 @@ function Game.game_draw()
     love.graphics.setColor(0.6,0.6,0.6)
     love.graphics.print(narrator, 5, 190)
     
+    love.graphics.print("days left"..days_left)
+    
     end
     
     love.graphics.setColor(1,1,0)
-    love.graphics.print(tutorial_msg, 100,0)
+    love.graphics.print("tips : "..tutorial_msg, 150,0)
     love.graphics.setColor(1,1,1)
 end
 
-
+room_one = {
+    bad_ending = false
+}
 function room_one_update()
     changing_state = "game"
     if player.x <= 110 then
@@ -204,8 +228,7 @@ function room_one_update()
         materials.one = "red gem salt"
         materials.two = "fire leak"
         materials.three = "blueberries"
-        materials.four = "blue orchid"
-        materials.five = "apples"
+        materials.four = "apples"
     end
     
     if colliderect(player, mother_rect) and conversation_no <= 1 then
@@ -217,8 +240,9 @@ function room_one_update()
     
     if colliderect(mouse, conversation_option_buttons.two) and conversation_no == 0 then
     	transition_inProgress = true
+        game_one.bad_ending = true
     end
-    if transition_screen >= 0.8 and changing_state == "game" then
+    if transition_screen >= 0.8 and room_one.bad_ending == true then
     	screen_manager = "bad_ending"
         app_manager = "menu"
         scenario = 1
@@ -306,9 +330,12 @@ function room_two_update()
         msg1 = "how great an old man like me could never imagine finishing"
         msg2 = "sorting all these boxes at that speed. hard workers like you"
         msg3 = "deserve a reward. here are some blueberries from my garden"
-        materials.three = "blue orchid"
-        materials.four = "apples"
-        materials.five = " "
+        
+        materials.one = "red gem stone"
+        materials.two = "fire leak"
+        materials.three = "apples"
+        item_list.blueberries = 1
+        
         
         option_two = " "
         option_one = "next"
@@ -395,7 +422,12 @@ function room_three_update()
     
     if player.x < 0 then
        player.x = 600
-       screen_manager = "room_two" 
+       screen_manager = "room_two"
+       
+   elseif player.x > 600 then
+   	player.x = 0
+       screen_manager = "room_four"
+       conversation_no = 0 
    end
    
    
@@ -418,6 +450,14 @@ function room_three_update()
       conversation_no = 2 
    end
    
+   --tips
+   if conversation_no == 0 then
+   	tutorial_msg = "talk to the strange man"
+       
+   else
+       tutorial_msg = "move right"
+   end
+   
    
    -- text box
    narrator = "strange man"
@@ -435,7 +475,7 @@ function room_three_update()
        msg2 = "around strangers. i'm a serial killer"
        msg3 = " "
        option_one = ""
-       option_two = "next"
+       option_two = "fight"
    end
 end 
 
@@ -464,5 +504,265 @@ function room_three_draw()
     love.graphics.draw(player_animation[player_animation_variables.frame], player.x + player.offset,player.y, 0, player.sx, 1)
 end
 
+room_four = {
+    talked = false
+}
+function room_four_update()
+    
+    if room_four.talked == false then
+        moon.x , moon.y = 300, 25
+    end
+    
+    
+    if player.x < 0 then
+       player.x = 600
+       screen_manager = "room_three"
+       
+   elseif player.x > 600 then
+       player.x = 0
+       screen_manager = "room_five"
+       conversation_no = 0 
+    end
+    
+    local messanger_rect = {x = 300, y = 120, w = 20, h = 30}
+    if colliderect(messanger_rect, player) and conversation_no < 17 and room_four.talked == false then
+    	player.x = 270
+        talking = true
+        
+    else talking = false
+    end 
+   
+   if conversation_no > 16 then
+      room_four.talked = true 
+   end
+   narrator = "???" 
+    if conversation_no == 0 then
+    	msg1 = "hello there...." 
+        msg2 = ""
+        msg3 = ""
+        option_one = "next"
+        option_two = " "
+        
+    elseif conversation_no == 1 then
+    	msg1 = "you probably can't see me.." 
+        msg2 = ""
+        msg3 = ""
+        option_one = "next"
+        option_two = " "
+        
+    elseif conversation_no == 2 then
+    	msg1 = "I'm a suprior being who can move in two dimentions so lowly" 
+        msg2 = "beings like you cannot hope to see the likes of me"
+        msg3 = ""
+        option_one = "next"
+        option_two = " "
+        
+    elseif conversation_no == 3 then
+    	msg1 = "anyways. I'm a messenger of the creator of this" 
+        msg2 = "world"
+        msg3 = ""
+        option_one = "next"
+        option_two = " "
+        
+    elseif conversation_no == 4 then
+    	msg1 = "He seems to have taken an interest in a mere speck of" 
+        msg2 = "sand"
+        msg3 = ""
+        option_one = "next"
+        option_two = " "
+        
+    elseif conversation_no == 5 then
+    	msg1 = "here is what he told me to say to you..." 
+        msg2 = ""
+        msg3 = ""
+        option_one = "next"
+        option_two = " "
+        
+    elseif conversation_no == 6 then
+    	msg1 = "Do you really care for your brother Byoki ? " 
+        msg2 = ""
+        msg3 = ""
+        option_one = "yes"
+        option_two = "no"
+        
+    elseif conversation_no == 7 then
+    	msg1 = "why do you act like you care ? " 
+        msg2 = ""
+        msg3 = ""
+        option_one = "next"
+        option_two = " "
+        
+    elseif conversation_no == 8 then
+    	msg1 = "why do you act like this world means anything to" 
+        msg2 = "you ?"
+        msg3 = ""
+        option_one = "next"
+        option_two = " "
+        
+    elseif conversation_no == 9 then
+    	msg1 = "you treat this as mere game that will be forgotten tommorow" 
+        msg2 = "because it is to you ."
+        msg3 = ""
+        option_one = "next"
+        option_two = " "
+        
+    elseif conversation_no == 10 then
+    	msg1 = "nothing that happens here is not going going to affect you" 
+        msg2 = ", am i wrong ?"
+        msg3 = ""
+        option_one = "next"
+        option_two = " "
+        
+    elseif conversation_no == 11 then
+    	msg1 = "you came to my world only to escape reality didn't you ?" 
+        msg2 = ""
+        msg3 = ""
+        option_one = "next"
+        option_two = " "
+        
+    elseif conversation_no == 12 then
+    	msg1 = "you have already failed to find happiness do you think going" 
+        msg2 = "foward is going to change anything ?"
+        msg3 = "  Don't mistaken this world for yours ."
+        option_one = "next"
+        option_two = " "
+        
+    elseif conversation_no == 13 then
+    	msg1 = "i'll watch your future with interest" 
+        msg2 = ""
+        msg3 = ""
+        option_one = "next"
+        option_two = " "
+        
+    elseif conversation_no == 14 then
+    	msg1 = "quite the words ehh" 
+        msg2 = ""
+        msg3 = ""
+        option_one = "next"
+        option_two = " "
+        
+    elseif conversation_no == 15 then
+    	msg1 = "I wonder what you did for him to say such words" 
+        msg2 = ""
+        msg3 = ""
+        option_one = "next"
+        option_two = " "
+        
+    elseif conversation_no == 16 then
+    	msg1 = "He also told me to give you this red gem salt and he also" 
+        msg2 = "went out of his way to temporarily stop time for you"
+        msg3 = "be thankful"
+        option_one = "exit"
+        option_two = " "
+        
+        materials.one = "fire leak"
+        materials.two = "apples"
+        item_list.red_gem_salt = 1
+        
+        
+    end
+    
+    
+    
+end
+
+function room_four_draw()
+    --PLAYER GRAPHICS
+     love.graphics.setColor(1,1,1)
+    --love.graphics.rectangle("line", player.x, player.y, player.w ,player.h)
+    love.graphics.draw(player_animation[player_animation_variables.frame], player.x + player.offset,player.y, 0, player.sx, 1)
+    
+   
+    
+end
   
+function room_five_update()
+    if player.x < 0 then
+       player.x = 600 
+       screen_manager = "room_four" 
+    end
+    
+    local old_man_rect = {x = 400, y = 118, w = 32, h = 32}
+    if colliderect(player, old_man_rect) and conversation_no <= 5 and conversation_no ~= 4 then
+    	talking = true
+        
+   else talking = false 
+    end
+    
+    narrator = "merchant"
+    if conversation_no == 0 then
+    	msg1 = "hello there young fella. Can i interest you in"
+        msg2 = "some items i found on my journey"
+        msg3 = ""
+        
+        option_one = "sure thing"
+        option_two = "no thanks"
+        
+    end
+    if conversation_no == 1 then
+    	msg1 = "it won't come free though. You have to"
+        msg2 = "answer my riddle correctly and i'll give"
+        msg3 = "you the good version"
+        
+        option_one = "next"
+        option_two = " "
+        
+    end
+    
+    if conversation_no == 2 then
+    	msg1 = "One breath of help and i grow. One swallow"
+        msg2 = "of mercy and I'm gone. What am I ? "
+        msg3 = ""
+        
+        option_one = "A secrete"
+        option_two = "Fire"
+        
+    end
+    if conversation_no == 3 then
+    	msg1 = "well done. Here are some apples and a fire leak"
+        msg2 = "You'll find out whether you got it correct on not"
+        msg3 = "when someone eats the apples. Good day"
+        
+        option_one = "exit"
+        option_two = ""
+        item_list.apples = 10
+        item_list.fire_leak = 10
+        item_list.apples_condition = "bad"
+        
+    end
+    if conversation_no == 5 then
+    	msg1 = "well done. Here are some apples and a fire leak"
+        msg2 = "You'll find out whether you got it correct on not"
+        msg3 = "when someone eats the apples. Good day"
+        
+        option_one = "exit"
+        option_two = ""
+        item_list.apples = 10
+        item_list.fire_leak = 10
+        item_list.apples_condition = "good"
+        
+        materials.one = " "
+        materials.two = " "
+        materials.three = " "
+        materials.four = " "
+        
+    end
+    
+    
+end
+
+function room_five_draw()
+    
+    love.graphics.draw(old_man, 400, 118)
+    
+    
+    --PLAYER GRAPHICS
+     love.graphics.setColor(1,1,1)
+    --love.graphics.rectangle("line", player.x, player.y, player.w ,player.h)
+    love.graphics.draw(player_animation[player_animation_variables.frame], player.x + player.offset,player.y, 0, player.sx, 1)
+    
+     
+    
+end
+
 return Game
