@@ -13,7 +13,8 @@ item_list = {
     apples = 0,
     blueberries = 0 ,
     fire_leak = 0,
-    apples_condition = " " 
+    apples_condition = " ",
+    complete = false 
 }
 
 days_left = 8
@@ -46,8 +47,8 @@ local game = require("game")
 local menu = require("menu")
 local mini_game = require("mini_game")
 
-screen_manager = "room_five"
-app_manager = "game"
+screen_manager = "main_menu"
+app_manager = "menu"
 changing_state = "menu"
 
 tutorial_msg = ""
@@ -154,6 +155,14 @@ function love.mousepressed(x, y, mousebutton, isTouch)
         
         end
         
+        if screen_manager == "room_one" then
+        	if isHovered(x, y, conversation_option_buttons.two) and conversation_no == 0 then
+          transition_inProgress = true
+          screen_manager = "bad_ending"
+          app_manager = "menu"
+          scenario = 3
+       end
+        end
        
        --ROOM TWO BUTTONS
        if isHovered(x, y , conversation_option_buttons.two) and screen_manager == "room_two" and conversation_no ~= 1 then
@@ -182,6 +191,7 @@ function love.mousepressed(x, y, mousebutton, isTouch)
        player.x = 200 
        conversation_no = 0
        scenario = 0
+       room_four.talked = false
        room_one.bad_ending = false
     end
     --ROOM THREE
@@ -247,6 +257,27 @@ function love.mousepressed(x, y, mousebutton, isTouch)
           conversation_no = 5
        end
        
+   end
+   
+   if screen_manager == "room_six" then
+       if isHovered(x, y, conversation_option_buttons.one) then
+          text_transition_inProgress = true
+          conversation_no = conversation_no + 1
+       end
+       
+       
+       if isHovered(x, y, conversation_option_buttons.two) and conversation_no == 0 then
+          text_transition_inProgress = true
+          conversation_no = 4
+       end
+       
+   end
+   
+   if screen_manager == "true_ending" then
+       if isHovered(x, y, true_ending.one) then
+          text_transition_inProgress = true
+          conversation_no = conversation_no + 1
+       end
    end
 end
     
