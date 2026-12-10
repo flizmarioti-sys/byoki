@@ -10,7 +10,7 @@ game_one = {
     start = false,
     choice = love.math.random(1,2),
     boxes = 0,
-    lives = 20,
+    lives = 15,
     won = false
 }
 function Mini.mini_game_update()
@@ -40,6 +40,7 @@ function game_one_update()
         else
             game_one.object_two.x = game_one.object_two.x - 10    
         end
+        
     end
     
     if colliderect(game_one.box, game_one.object_one) and game_one.box_no == 2 then
@@ -69,11 +70,11 @@ function game_one_update()
         
     end
     
-    if game_one.boxes == 150 or game_one.lives <= 0 then
+    if game_one.boxes == 75 or game_one.lives <= 0 then
     	transition_inProgress = true
         
     end
-    if transition_screen >= 0.8 and game_one.boxes == 150 then
+    if transition_screen >= 0.8 and game_one.boxes == 75 then
     	transition_inProgress = false
         game_one.boxes = 0
         game_one.win = true
@@ -81,7 +82,7 @@ function game_one_update()
         screen_manager = "room_two" 
     end 
     
-    if transition_screen >= 0.8 and game_one.boxes < 150 and game_one.lives <= 0 then
+    if transition_screen >= 0.8 and game_one.boxes < 75 and game_one.lives <= 0 then
     	transition_inProgress = false
         game_one.boxes = 0
         game_one.win = false
@@ -106,8 +107,8 @@ function game_one_draw()
     love.graphics.rectangle("line", game_one.object_one.x,game_one.object_one.y,game_one.object_one.w,game_one.object_one.h)
     love.graphics.rectangle("fill", game_one.object_two.x,game_one.object_two.y,game_one.object_two.w,game_one.object_two.h)
     
-    love.graphics.print("boxes"..game_one.boxes.." / 150")
-    love.graphics.print("chances"..game_one.lives.." / 20", 0, 20)
+    love.graphics.print("boxes"..game_one.boxes.." / 75")
+    love.graphics.print("chances"..game_one.lives.." / 15", 0, 20)
     
     if game_one.start == false then
     love.graphics.print("tap the box to start",100, 50,0,2,2)
@@ -187,6 +188,7 @@ function game_two_draw()
     
     love.graphics.print("your health"..game_two.player_health.." / 4", 0,10)
     love.graphics.print("enemy health"..game_two.enemy_health.." / 2", 500,10)
+    love.graphics.print("enemy level : ???", 500,30)
     
 end
 
