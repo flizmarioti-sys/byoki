@@ -34,6 +34,16 @@ function Game.game_update()
         
     elseif screen_manager == "room_five" then
     	room_five_update()
+        
+    elseif screen_manager == "room_six" then
+        room_six_update()
+    end
+    
+    --itemlist completion if-else statement
+    if item_list.apples ~= 0 and item_list.blueberries ~= 0 and item_list.fire_leak ~= 0 and item_list.red_gem_salt ~= 0 then
+    	item_list.complete = true
+        
+    else item_list.complete = false
     end
     
     --PLAYER MOVEMENT LOGIC
@@ -136,7 +146,10 @@ function Game.game_draw()
         room_four_draw()
     
     elseif screen_manager == "room_five" then
-        room_five_draw()    
+        room_five_draw()
+        
+    elseif screen_manager == "room_six" then
+    	room_six_draw()    
     end
     
     --BUTTON GRAPHICS
@@ -187,9 +200,9 @@ function Game.game_draw()
     love.graphics.setColor(0.6,0.6,0.6)
     love.graphics.print(narrator, 5, 190)
     
-    love.graphics.print("days left"..days_left)
     
     end
+    love.graphics.print("days left : "..days_left)
     
     love.graphics.setColor(1,1,0)
     love.graphics.print("tips : "..tutorial_msg, 150,0)
@@ -238,15 +251,7 @@ function room_one_update()
         
     end
     
-    if colliderect(mouse, conversation_option_buttons.two) and conversation_no == 0 then
-    	transition_inProgress = true
-        game_one.bad_ending = true
-    end
-    if transition_screen >= 0.8 and room_one.bad_ending == true then
-    	screen_manager = "bad_ending"
-        app_manager = "menu"
-        scenario = 1
-    end
+    
     -- text info
     narrator = "byōki's mother"
     if conversation_no == 0 then
@@ -334,6 +339,7 @@ function room_two_update()
         materials.one = "red gem stone"
         materials.two = "fire leak"
         materials.three = "apples"
+        materials.four = " "
         item_list.blueberries = 1
         
         
@@ -383,7 +389,7 @@ function room_two_update()
     	app_manager = "mini_game"
         screen_manager = "game_one"
         conversation_no = 1
-        game_one.lives = 20
+        game_one.lives = 15
     end
 end
     
@@ -533,8 +539,15 @@ function room_four_update()
     end 
    
    if conversation_no > 16 then
-      room_four.talked = true 
+      room_four.talked = true
+      tutorial_msg = "move right" 
    end
+   
+   if conversation_no == 0 then
+      tutorial_msg = "???" 
+   end
+   
+   
    narrator = "???" 
     if conversation_no == 0 then
     	msg1 = "hello there...." 
@@ -607,8 +620,8 @@ function room_four_update()
         option_two = " "
         
     elseif conversation_no == 10 then
-    	msg1 = "nothing that happens here is not going going to affect you" 
-        msg2 = ", am i wrong ?"
+    	msg1 = "nothing that happens here is going to affect you. Am i" 
+        msg2 = "wrong ?"
         msg3 = ""
         option_one = "next"
         option_two = " "
@@ -622,7 +635,7 @@ function room_four_update()
         
     elseif conversation_no == 12 then
     	msg1 = "you have already failed to find happiness do you think going" 
-        msg2 = "foward is going to change anything ?"
+        msg2 = "foward is going to change anything ?....."
         msg3 = "  Don't mistaken this world for yours ."
         option_one = "next"
         option_two = " "
@@ -657,6 +670,8 @@ function room_four_update()
         
         materials.one = "fire leak"
         materials.two = "apples"
+        materials.three = " "
+        materials.four = " "
         item_list.red_gem_salt = 1
         
         
@@ -681,6 +696,11 @@ function room_five_update()
        player.x = 600 
        screen_manager = "room_four" 
     end
+    if player.x > 600 then
+    	player.x = 0
+        conversation_no = 0
+        screen_manager = "room_six"
+    end
     
     local old_man_rect = {x = 400, y = 118, w = 32, h = 32}
     if colliderect(player, old_man_rect) and conversation_no <= 5 and conversation_no ~= 4 then
@@ -689,12 +709,14 @@ function room_five_update()
    else talking = false 
     end
     
+    
+    
     narrator = "merchant"
     if conversation_no == 0 then
     	msg1 = "hello there young fella. Can i interest you in"
         msg2 = "some items i found on my journey"
         msg3 = ""
-        
+        tutorial_msg = "talk to the merchant"
         option_one = "sure thing"
         option_two = "no thanks"
         
@@ -729,12 +751,17 @@ function room_five_update()
         item_list.fire_leak = 10
         item_list.apples_condition = "bad"
         
+        materials.one = " "
+        materials.two = " "
+        materials.three = " "
+        materials.four = " "
+        
     end
     if conversation_no == 5 then
     	msg1 = "well done. Here are some apples and a fire leak"
         msg2 = "You'll find out whether you got it correct on not"
         msg3 = "when someone eats the apples. Good day"
-        
+        tutorial_message = "move right"
         option_one = "exit"
         option_two = ""
         item_list.apples = 10
@@ -765,4 +792,93 @@ function room_five_draw()
     
 end
 
+
+function room_six_update()
+   if player.x < 0 then
+   	player.x = 600
+       screen_manager = "room_five"
+       conversation_no = 0
+   end
+   
+   if player.x > 468 then
+      player.x = player.x - 1 
+   end
+   local nurse = {x = 468,y = 118,w = 32,h = 32}
+   if colliderect(nurse, player) and conversation_no < 4 then
+       talking = true
+       
+   else talking = false
+   end
+   
+   narrator = "nurse"
+   if conversation_no == 0 then
+   	tutorial_msg = "talk to the nurse"
+       msg1 = "welcome to the sicklands clinic. what would you like us to do for"
+       msg2 = "you ?"
+       msg3 = " "
+       
+       option_one = "make a cure"
+       option_two = "nothing !"
+   end
+   if conversation_no == 1 then
+   	
+       msg1 = "so you want one alexir with these materials... "
+       msg2 = "sure thing on alexir coming up"
+       msg3 = " "
+       
+       option_one = "next"
+       option_two = " "
+   end
+   
+   if conversation_no == 3 and item_list.complete == true then
+       msg1 = "here you go one alexir....."
+       msg2 = "please come back again"
+       msg3 = " "
+       
+       option_one = "finish"
+       option_two = " "
+      
+  elseif conversation_no == 3 and item_list.complete == false then
+       msg1 = "you don't have enough engridients..."
+       msg2 = "please come back again when you have enough"
+       msg3 = " "
+       
+       option_one = "exit"
+       option_two = " "
+       
+       
+   end
+   
+   if conversation_no == 4 and item_list.complete == true and item_list.apples_condition == "good" then
+   	screen_manager = "true_ending"
+       app_manager = "menu"
+       scenario = 4
+       transition_inProgress = true
+       
+   end
+   if conversation_no == 4 and item_list.complete == true and item_list.apples_condition == "bad" then
+   	screen_manager = "bad_ending"
+       app_manager = "menu"
+       scenario = 4
+       transition_inProgress = true
+       
+   end
+   
+   
+
+   
+    
+end
+
+function room_six_draw()
+    
+    --doctor
+    love.graphics.draw(woman, 500, 118,0,-1,1)
+    
+    --PLAYER GRAPHICS
+     love.graphics.setColor(1,1,1)
+    --love.graphics.rectangle("line", player.x, player.y, player.w ,player.h)
+    love.graphics.draw(player_animation[player_animation_variables.frame], player.x + player.offset,player.y, 0, player.sx, 1)
+    
+end
 return Game
