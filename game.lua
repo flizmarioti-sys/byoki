@@ -1,6 +1,6 @@
 Game = {}
 
-local materials = {
+materials = {
     one = "",
     two = "",
     three = "",
@@ -108,6 +108,8 @@ function Game.game_update()
        moon.y = 200 
        moon.down = false
        moon.up = true
+       days_left = days_left - 1
+       
     end
     
     if moon.up == true then
@@ -120,7 +122,7 @@ function Game.game_update()
     if moon.y <= 0 then
     	moon.up = false
         moon.down = true
-        days_left = days_left - 1
+        
         
     end
 end
@@ -207,6 +209,14 @@ function Game.game_draw()
     love.graphics.setColor(1,1,0)
     love.graphics.print("tips : "..tutorial_msg, 150,0)
     love.graphics.setColor(1,1,1)
+    
+    
+    if days_left == 0 then
+        screen_manager = "bad_ending"
+        app_manager = "menu"
+        scenario = 5
+        conversation_no = 0
+    end
 end
 
 room_one = {
@@ -388,6 +398,7 @@ function room_two_update()
     if transition_screen >= 0.8 then
     	app_manager = "mini_game"
         screen_manager = "game_one"
+        game_one.start = false
         conversation_no = 1
         game_one.lives = 15
     end
@@ -417,9 +428,10 @@ function room_two_draw()
     love.graphics.draw(player_animation[player_animation_variables.frame], player.x + player.offset,player.y, 0, player.sx, 1)
     
     
+    
 end
 
-local room_three = {
+room_three = {
     moveable_box = {x = 410,y = 130,w = 20,h = 20 },
     task = false,
     strange_man = {x = 380,y = 118,w = 32,h = 32}
@@ -477,7 +489,7 @@ function room_three_update()
    end 
    
    if conversation_no == 2 then
-   	msg1 = "idiot, did people ever tell you to be careful"
+   	msg1 = "idiot, didn't people ever tell you to be careful"
        msg2 = "around strangers. i'm a serial killer"
        msg3 = " "
        option_one = ""
@@ -508,7 +520,10 @@ function room_three_draw()
      love.graphics.setColor(1,1,1)
     --love.graphics.rectangle("line", player.x, player.y, player.w ,player.h)
     love.graphics.draw(player_animation[player_animation_variables.frame], player.x + player.offset,player.y, 0, player.sx, 1)
+    
+    
 end
+
 
 room_four = {
     talked = false
@@ -820,10 +835,21 @@ function room_six_update()
        option_one = "make a cure"
        option_two = "nothing !"
    end
+   
    if conversation_no == 1 then
    	
-       msg1 = "so you want one alexir with these materials... "
-       msg2 = "sure thing on alexir coming up"
+       msg1 = "okay.. with these materials we can make one"
+       msg2 = "alexir. please wait abit as i make it."
+       msg3 = " "
+       
+       option_one = "next"
+       option_two = " "
+   end
+   
+   if conversation_no == 2 then
+   	
+       msg1 = "........almost...done..... "
+       msg2 = "3.....2...........1..........."
        msg3 = " "
        
        option_one = "next"
@@ -831,15 +857,15 @@ function room_six_update()
    end
    
    if conversation_no == 3 and item_list.complete == true then
-       msg1 = "here you go one alexir....."
-       msg2 = "please come back again"
+       msg1 = "there we go... one alexir. please come back"
+       msg2 = "later"
        msg3 = " "
        
        option_one = "finish"
        option_two = " "
       
   elseif conversation_no == 3 and item_list.complete == false then
-       msg1 = "you don't have enough engridients..."
+       msg1 = "you don't have enough ingredients..."
        msg2 = "please come back again when you have enough"
        msg3 = " "
        
@@ -853,6 +879,7 @@ function room_six_update()
    	screen_manager = "true_ending"
        app_manager = "menu"
        scenario = 4
+       conversation_no = 0
        transition_inProgress = true
        
    end
@@ -860,6 +887,7 @@ function room_six_update()
    	screen_manager = "bad_ending"
        app_manager = "menu"
        scenario = 4
+       conversation_no = 0       
        transition_inProgress = true
        
    end
@@ -872,11 +900,26 @@ end
 
 function room_six_draw()
     
+    --black backgrounds
+    love.graphics.setColor(0,0,0)
+    --main building
+    love.graphics.rectangle("fill",530, 100, 100, 50)
+    --roof
+    love.graphics.rectangle("fill", 510, 70,140, 30)
+    
+    
+    love.graphics.setColor(1,1,1)
     --doctor
     love.graphics.draw(woman, 500, 118,0,-1,1)
     
+    --CLINIC GRAPHICS
+    --main building
+    love.graphics.rectangle("line",530, 100, 100, 50)
+    --roof
+    love.graphics.rectangle("line", 510, 70,140, 30)
+    --sign
+    love.graphics.print("CLINIC", 550, 75)
     --PLAYER GRAPHICS
-     love.graphics.setColor(1,1,1)
     --love.graphics.rectangle("line", player.x, player.y, player.w ,player.h)
     love.graphics.draw(player_animation[player_animation_variables.frame], player.x + player.offset,player.y, 0, player.sx, 1)
     
