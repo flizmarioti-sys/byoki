@@ -40,8 +40,7 @@ transition_screen = 0
 transition_inProgress = false
 
 --ending scenarios variables
-scenario = 0
-
+scenario = 4
 --connecting all the code and stuff
 local game = require("game")
 local menu = require("menu")
@@ -81,6 +80,13 @@ function love.load()
     
     
     moon_img = love.graphics.newImage("moon.png")
+    
+    
+    --FINAL CUTSCENE IMAGES
+    final_cut1 = love.graphics.newImage("final_cut.png")
+    final_cut2 = love.graphics.newImage("final_cut2.png")
+    final_cut3 = love.graphics.newImage("final_cut3.png")
+    final_cut4 = love.graphics.newImage("final_cut4.png")
 
 end
 
@@ -147,20 +153,20 @@ end
 function love.mousepressed(x, y, mousebutton, isTouch)
    if mousebutton == 1 then
    	mouse_pressed = true
-       
+   end
        if screen_manager == "room_two" or screen_manager == "room_one" then
        if isHovered(x, y , conversation_option_buttons.one) then
           text_transition_inProgress = true 
        end
-        
         end
+        
         
         if screen_manager == "room_one" then
         	if isHovered(x, y, conversation_option_buttons.two) and conversation_no == 0 then
           transition_inProgress = true
           screen_manager = "bad_ending"
           app_manager = "menu"
-          scenario = 3
+          scenario = 1
        end
         end
        
@@ -181,18 +187,40 @@ function love.mousepressed(x, y, mousebutton, isTouch)
       elseif isHovered(x, y , game_one.box) and game_one.box_no == 2 then
           game_one.box_no = 1 
        end 
-   end
+   
+    --PLAY BUTTON
+    if isHovered(x, y,play_button) and screen_manager == "main_menu" then
+    	transition_inProgress = true
+    	screen_manager = "room_one"
+        app_manager = "game"
+    end
     
     --RETRY BUTTON
     if isHovered(x,y, retry_button) and screen_manager == "bad_ending" then
-       transition_inProgress = true
-       screen_manager = "room_one"
-       app_manager = "game"
-       player.x = 200 
        conversation_no = 0
-       scenario = 0
-       room_four.talked = false
-       room_one.bad_ending = false
+            screen_manager = "main_menu"
+            room_one.bad_ending = false
+            room_four.talked = false
+            room_three.task = false
+            room_three.moveable_box = {x = 410,y = 130,w = 20,h = 20 }
+            materials = {
+    one = "",
+    two = "",
+    three = "",
+    four = "",
+    five = "",
+}
+        days_left = 8
+        item_list = {
+    red_gem_salt = 0,
+    apples = 0,
+    blueberries = 0 ,
+    fire_leak = 0,
+    apples_condition = " ",
+    complete = false 
+}
+        moon = {x = 600, y = 200, up = true, down = false}
+        player = {x = 200, y = 120,w = 32, h = 32, sx = 1, offset = 0, walking = false, left = false, right = false}
     end
     --ROOM THREE
    if screen_manager == "room_three" then
@@ -211,6 +239,8 @@ function love.mousepressed(x, y, mousebutton, isTouch)
           transition_inProgress = true
           screen_manager = "game_two"
           app_manager = "mini_game"
+          game_two.enemy_health = 2
+          game_two.player_health = 4
           
       end 
    end
@@ -268,7 +298,7 @@ function love.mousepressed(x, y, mousebutton, isTouch)
        
        if isHovered(x, y, conversation_option_buttons.two) and conversation_no == 0 then
           text_transition_inProgress = true
-          conversation_no = 4
+          conversation_no = 7
        end
        
    end
