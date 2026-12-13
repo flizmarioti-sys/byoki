@@ -51,6 +51,8 @@ app_manager = "menu"
 changing_state = "menu"
 
 tutorial_msg = ""
+
+
 --function that handles collision
 function colliderect(obj1, obj2)
     return obj1.x < obj2.x + obj2.w and obj2.x < obj1.x + obj1.w
@@ -90,6 +92,12 @@ function love.load()
 
 end
 
+
+local button_one = false
+ local button_two = false
+local transforming = false
+local transforming_no = 0
+
 function love.update()
     if app_manager == "game" then
     	game.game_update()
@@ -108,6 +116,15 @@ function love.update()
     else mouse.x, mouse.y = 0, 0
     end
     
+    if transforming == true then
+       transforming_no = transforming_no + 1 
+    end
+    if transforming_no == 20 then
+    	transforming = false
+    end
+    if transforming == false and transforming_no > 0 then
+    	transforming_no = transforming_no - 1
+    end
     if transition_inProgress == true then
     	transition_screen = transition_screen + 0.05
     end
@@ -117,6 +134,54 @@ function love.update()
     if transition_inProgress == false and transition_screen > 0.1 then
        transition_screen = transition_screen - 0.05 
     end
+    
+    if screen_manager == "main_menu" then
+    	if love.keyboard.isDown("space") or love.keyboard.isDown("e") then
+    		transition_inProgress = true
+            screen_manager = "room_one"
+            app_manager = "game"
+        end
+    end
+    
+    if love.keyboard.isDown("n") then
+    
+       button_one = true
+       else button_one = false 
+    end
+    
+    if love.keyboard.isDown("n") then
+       button_two = true
+       
+   else button_two = false 
+    end
+    
+    if screen_manager == "room_two" or screen_manager == "room_one" then
+       if love.keyboard.isDown("n") or button_one == true then
+          text_transition_inProgress = true 
+       end
+        end
+        
+        
+        if screen_manager == "room_one" then
+        	if love.keyboard.isDown("m") and conversation_no == 0 then
+          transition_inProgress = true
+          screen_manager = "bad_ending"
+          app_manager = "menu"
+          scenario = 1
+       end
+        end
+       
+       --ROOM TWO BUTTONS
+       if love.keyboard.isDown("m") and screen_manager == "room_two" and conversation_no ~= 1 then
+          transition_two = 5
+       end
+       if love.keyboard.isDown("m") and screen_manager == "room_two" and game_one.win == false and conversation_no == 1 then
+          transition_inProgress = true
+       end
+       
+       
+       --FIRST MINI GAME BUTTONS
+       
 end
 
 function love.draw()
@@ -142,61 +207,21 @@ function love.keypressed(key)
     if key == "escape" then
         love.event.quit()
     end
-end
-
-
-local function isHovered(px, py, btn)
-    return px >= btn.x and px <= btn.x + btn.w and
-           py >= btn.y and py <= btn.y + btn.h
-end
-
-function love.mousepressed(x, y, mousebutton, isTouch)
-   if mousebutton == 1 then
-   	mouse_pressed = true
-   end
-       if screen_manager == "room_two" or screen_manager == "room_one" then
-       if isHovered(x, y , conversation_option_buttons.one) then
-          text_transition_inProgress = true 
-       end
-        end
-        
-        
-        if screen_manager == "room_one" then
-        	if isHovered(x, y, conversation_option_buttons.two) and conversation_no == 0 then
-          transition_inProgress = true
-          screen_manager = "bad_ending"
-          app_manager = "menu"
-          scenario = 1
-       end
-        end
-       
-       --ROOM TWO BUTTONS
-       if isHovered(x, y , conversation_option_buttons.two) and screen_manager == "room_two" and conversation_no ~= 1 then
-          transition_two = 5
-       end
-       if isHovered(x, y , conversation_option_buttons.two) and screen_manager == "room_two" and game_one.win == false and conversation_no == 1 then
-          transition_inProgress = true
-       end
-       
-       
-       --FIRST MINI GAME BUTTONS
-       if  isHovered(x, y , game_one.box) and game_one.box_no == 1 then
+    
+    if  love.keyboard.isDown("space") and game_one.box_no == 1 or love.keyboard.isDown("s") and game_one.box_no == 1 and transforming == false then
+           transforming = true
           game_one.box_no = 2
           game_one.start = true
           
-      elseif isHovered(x, y , game_one.box) and game_one.box_no == 2 then
-          game_one.box_no = 1 
+      elseif   love.keyboard.isDown("space") and game_one.box_no == 2 or love.keyboard.isDown("s") and game_one.box_no == 2 and transforming == false then
+          game_one.box_no = 1
+          transforming = true 
        end 
    
-    --PLAY BUTTON
-    if isHovered(x, y,play_button) and screen_manager == "main_menu" then
-    	transition_inProgress = true
-    	screen_manager = "room_one"
-        app_manager = "game"
-    end
+   
     
     --RETRY BUTTON
-    if isHovered(x,y, retry_button) and screen_manager == "bad_ending" then
+    if key == "space" and screen_manager == "bad_ending" or key == "e" then
        conversation_no = 0
             screen_manager = "main_menu"
             room_one.bad_ending = false
@@ -224,18 +249,18 @@ function love.mousepressed(x, y, mousebutton, isTouch)
     end
     --ROOM THREE
    if screen_manager == "room_three" then
-      if isHovered(x, y, conversation_option_buttons.one) then
+      if key == "n" then
           text_transition_inProgress = true
           conversation_no = conversation_no + 1
           
       end 
       
-      if isHovered(x, y, conversation_option_buttons.two) and conversation_no <= 1 then
+      if key == "m" and conversation_no <= 1 then
           conversation_no = 4
           
       end
       
-      if isHovered(x, y, conversation_option_buttons.two) and conversation_no == 2 then
+      if key == "m" and conversation_no == 2 then
           transition_inProgress = true
           screen_manager = "game_two"
           app_manager = "mini_game"
@@ -246,23 +271,23 @@ function love.mousepressed(x, y, mousebutton, isTouch)
    end
    
    --MINI GAME TWO 
-   if isHovered(x, y, game_two.attack_button) and colliderect(game_two.green_line, game_two.red_line) then
+   if key == "s" and colliderect(game_two.green_line, game_two.red_line) then
        game_two.enemy_health = game_two.enemy_health - 1
        
    end
    
-   if isHovered(x, y, game_two.attack_button) and not colliderect(game_two.green_line, game_two.red_line) then
+   if key == "s" and not colliderect(game_two.green_line, game_two.red_line) then
        game_two.player_health = game_two.player_health - 1
        
    end   
    
    
    if screen_manager == "room_four" then
-       if isHovered(x, y, conversation_option_buttons.one) then
+       if key == "n" then
           text_transition_inProgress = true
           conversation_no = conversation_no + 1
        end
-       if isHovered(x, y, conversation_option_buttons.two) and conversation_no == 6 then
+       if key == "m" and conversation_no == 6 then
           transition_inProgress = true
           screen_manager = "bad_ending"
           app_manager = "menu"
@@ -271,18 +296,18 @@ function love.mousepressed(x, y, mousebutton, isTouch)
    end
    
    if screen_manager == "room_five" then
-       if isHovered(x, y, conversation_option_buttons.one) then
+       if key == "n" then
           text_transition_inProgress = true
           conversation_no = conversation_no + 1
        end
        
        
-       if isHovered(x, y, conversation_option_buttons.two) and conversation_no == 0 then
+       if key == "m" and conversation_no == 0 then
           text_transition_inProgress = true
           conversation_no = 4
        end
        
-       if isHovered(x, y, conversation_option_buttons.two) and conversation_no == 2 then
+       if key == "m" and conversation_no == 2 then
           text_transition_inProgress = true
           conversation_no = 5
        end
@@ -290,13 +315,13 @@ function love.mousepressed(x, y, mousebutton, isTouch)
    end
    
    if screen_manager == "room_six" then
-       if isHovered(x, y, conversation_option_buttons.one) then
+       if key == "n" then
           text_transition_inProgress = true
           conversation_no = conversation_no + 1
        end
        
        
-       if isHovered(x, y, conversation_option_buttons.two) and conversation_no == 0 then
+       if key == "m" and conversation_no == 0 then
           text_transition_inProgress = true
           conversation_no = 7
        end
@@ -304,13 +329,24 @@ function love.mousepressed(x, y, mousebutton, isTouch)
    end
    
    if screen_manager == "true_ending" then
-       if isHovered(x, y, true_ending.one) then
+       if love.keyboard.isDown("n") then
           text_transition_inProgress = true
           conversation_no = conversation_no + 1
        end
    end
 end
-    
+
+
+local function isHovered(px, py, btn)
+    return px >= btn.x and px <= btn.x + btn.w and
+           py >= btn.y and py <= btn.y + btn.h
+end
+
+function love.mousepressed(x, y, mousebutton, isTouch)
+   if mousebutton == 1 then
+   	mouse_pressed = true
+   end
+  end   
 function love.mousereleased()
     
     mouse_pressed = false
